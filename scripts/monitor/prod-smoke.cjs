@@ -26,6 +26,7 @@ const DEFAULTS = {
 };
 const SUPPORT_MAIL = 'mailto:Demian.muller@gmail.com';
 const STARTER_PRICE = "tierStarterPrice:'$100'";
+const STARTER_PRICE_VALUE = 100;
 
 function parseArgs(argv) {
   const o = {};
@@ -89,7 +90,11 @@ async function runChecks(opts, fetchImpl) {
   const markers = [['runtime 3D (relic)', 'DMF RELIC RUNTIME'], ['capa de audio', 'DMF HYPERRESONANCE'], ['grilla de precios', 'id="tiersGrid"'],
     ['botón de compra', 'buyWithMP'], ['router de pagos', '/commerce/payment-router.js']];
   for (const [label, m] of markers) add('landing', 'Landing incluye ' + label, 'error', home.body.includes(m), m);
-  add('landing', 'Precio Starter de lanzamiento (USD 100)', 'error', home.body.includes(STARTER_PRICE), STARTER_PRICE);
+  // Validate the starter price: extract the numeric value and compare to the expected launch price.
+  const priceMatch = home.body.match(/tierStarterPrice:\s*['"]\$(\d+)'?"/);
+  const priceOk = priceMatch && Number(priceMatch[1]) === STARTER_PRICE_VALUE;
+  const priceDetail = priceMatch ? priceMatch[0] : STARTER_PRICE;
+  add('landing', 'Precio Starter de lanzamiento (USD 100)', 'error', priceOk, priceDetail);
   for (const [path, needle] of [['/commerce/payment-router.js', 'DMFCommerce'], ['/commerce/analytics.js', 'dmfTrack']]) {
     const r = await page(path);
     add('landing', path, 'error', r.status === 200 && r.body.includes(needle), status(r));
