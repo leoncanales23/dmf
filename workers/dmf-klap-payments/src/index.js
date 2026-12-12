@@ -205,7 +205,13 @@ async function handleCreateOrder(request, origin, env, deps) {
   } catch (_) {
     return fail('network');
   }
-  if (!res.ok) return fail('http-' + res.status);
+  if (!res.ok) {
+    // Klap's own error text (no secrets: it describes our request) so a rejected order can be diagnosed.
+    let detail = '';
+    try { detail = (await res.text()).replace(/\s+/g, ' ').slice(0, 600); } catch (_) {}
+    console.log('[KLAP] klap rejected order provider=klap environment=' + cfg.environment + ' referenceId=' + referenceId + ' status=' + res.status + ' detail=' + detail);
+    return fail('http-' + res.status);
+  }
   let parsed;
   try { parsed = K.parseOrderResponse(await res.json()); } catch (_) { parsed = { ok: false, error: 'invalid-response' }; }
   if (!parsed.ok) return fail(parsed.error);
