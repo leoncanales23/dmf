@@ -109,7 +109,7 @@ test('sharing and search metadata: canonical, Open Graph, Twitter card, theme co
 
 test('checkout wiring: Starter / Pro / Elite / add-on buttons; without a session the intent is stored and the visitor goes to /login', function () {
   for (const id of ['starter', 'pro', 'elite']) assert.ok(new RegExp("productId:\\s*'" + id + "'").test(SRC) || SRC.includes("productId:'" + id + "'") || SRC.includes('"' + id + '"'), id);
-  assert.ok(SRC.includes('data-product="addon" onclick="buyWithMP(this)"'));
+  assert.ok(!SRC.includes('data-product="addon" onclick="buyWithMP(this)"'), 'only Starter is purchasable; Pro, Elite and the add-on are sold out');
   const fn = SRC.slice(SRC.indexOf('window.buyWithMP = function(btn){'), SRC.indexOf("document.querySelectorAll('#navLinks a')"));
   assert.ok(fn.includes("sessionStorage.setItem('dmf_purchase_intent', productId);") && fn.includes("window.location.href = '/login';"), 'anonymous → /login');
   assert.ok(fn.includes("'Authorization': 'Bearer ' + idToken") && fn.includes("'/create-preference'"), 'signed-in → server-side preference with the ID token');
