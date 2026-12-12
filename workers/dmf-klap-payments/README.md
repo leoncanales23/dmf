@@ -10,6 +10,18 @@ Arquitectura completa y plan de sandbox: [`docs/IMMERSIVE_COMMERCE.md`](../../do
 
 Si un Worker ve la clave del otro entorno, responde `503 klap-not-configured` y no llama a Klap.
 
+## Datos oficiales (Manual de Integración Klap Checkout FLEX v1.4, 05/09/2025)
+
+| | Sandbox | Producción |
+|---|---|---|
+| API de órdenes (POST, header `Apikey`) | `https://api-pasarela-sandbox.mcdesaqa.cl/payment-gateway/v1/orders` | `https://api.pasarela.multicaja.cl/payment-gateway/v1/orders` |
+| `KLAP_API_BASE` | `https://api-pasarela-sandbox.mcdesaqa.cl/payment-gateway/v1` | `https://api.pasarela.multicaja.cl/payment-gateway/v1` |
+| Script Checkout Flex (`DMF_KLAP_FLEX_SDK_URL`) | `https://sandbox.mcdesaqa.cl/pagos/checkout-flex/v1/main.min.js` | `https://klap.cl/pagos/checkout-flex/v1/main.min.js` |
+
+La respuesta de creación trae `order_id`; el navegador abre el pago con `KLAP_FLEX.init({ orderId })`.
+La clave de producción la entrega Klap después de enviar a integracionweb@klap.cl la evidencia de una orden
+pagada en sandbox por cada medio de pago y de la notificación exitosa al webhook (header `Apikey` verificado).
+
 ## Rutas
 
 | Método | Ruta | Uso |

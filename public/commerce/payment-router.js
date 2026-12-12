@@ -173,7 +173,7 @@
       return loadScript(cfg.payments.klapFlexSdkUrl, root.document).then(function () {
         var flex = root.KLAP_FLEX;
         if (!flex || typeof flex.init !== 'function') return redirect();
-        flex.init({ order_id: result.checkoutConfig.orderId });
+        flex.init({ orderId: result.checkoutConfig.orderId });
         return 'flex';
       }, redirect);
     }

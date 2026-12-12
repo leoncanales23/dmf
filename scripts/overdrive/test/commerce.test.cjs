@@ -192,13 +192,13 @@ test('registered in npm run test:hyperdrive and in CI', () => {
 function mpCatalog() {
   const src = read('workers/dmf-payments/src/index.js');
   const out = {};
-  for (const m of src.matchAll(/^\s*(\w+):\s*\{ title: '[^']+',\s*price: (\d+),\s*currency: 'USD' \}/gm)) out[m[1]] = +m[2];
+  for (const m of src.matchAll(/^\s*(\w+):\s*\{ title: '[^']+',\s*price: (\d+),\s*currency: 'USD'(?:, available: false)? \}/gm)) out[m[1]] = +m[2];
   return out;
 }
 function klapCatalog() {
   const src = read('workers/dmf-klap-payments/src/catalog.js');
   const out = {};
-  for (const m of src.matchAll(/(\w+): Object\.freeze\(\{ title: '[^']+', amount: (\d+), currency: 'CLP', usd: (\d+) \}\)/g)) out[m[1]] = { clp: +m[2], usd: +m[3] };
+  for (const m of src.matchAll(/(\w+): Object\.freeze\(\{ title: '[^']+', amount: (\d+), currency: 'CLP', usd: (\d+)(?:, available: false)? \}\)/g)) out[m[1]] = { clp: +m[2], usd: +m[3] };
   return out;
 }
 const PAGE = read('index.html');
@@ -262,3 +262,8 @@ test('landing: the CLP line follows the router rule exactly, and only then', () 
   console.log('\n' + passed + '/' + (passed + failed) + ' tests passed');
   if (failed > 0) process.exit(1);
 })();
+
+test('Klap Checkout Flex is opened as the Klap manual (v1.4 §4.3.3) says: KLAP_FLEX.init({ orderId })', () => {
+  const src = read('public/commerce/payment-router.js');
+  assert.ok(src.includes('flex.init({ orderId: result.checkoutConfig.orderId });'), 'orderId, not order_id');
+});
