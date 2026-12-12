@@ -59,6 +59,7 @@ await test('order body: amount from the catalog, reference, return URL and both 
   const body = K.buildOrderRequest({ referenceId: ref, productId: 'pro', product: { title: 'DMF Academy — Pro', amount: 290000, currency: 'CLP' }, email: 'a@b.cl', cfg });
   assert.equal(body.reference_id, ref);
   assert.deepEqual(body.amount, { currency: 'CLP', total: 290000 });
+  assert.deepEqual(body.methods, ['tarjetas'], 'Klap rejects an order without payment methods (400007)');
   assert.equal(body.items[0].unit_price, 290000);
   assert.equal(body.webhooks.webhook_confirm, 'https://hooks.example/webhook/klap/confirm');
   assert.equal(body.webhooks.webhook_reject, 'https://hooks.example/webhook/klap/reject');

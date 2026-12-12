@@ -48,7 +48,7 @@ export function isOrderId(value) {
   return typeof value === 'string' && ORDER_ID_RE.test(value);
 }
 
-// Order creation body. VERIFY against the current developers.klap.cl schema before the sandbox run.
+// Order creation body (POST {KLAP_API_BASE}/orders, header Apikey). Checked against Klap production: 2026-12-12.
 export function buildOrderRequest({ referenceId, productId, product, email, cfg }) {
   const resultUrl = cfg.publicUrl + '/payment-result?purchaseId=' + encodeURIComponent(referenceId) +
     '&provider=klap&paymentEnvironment=' + cfg.environment;
@@ -56,7 +56,11 @@ export function buildOrderRequest({ referenceId, productId, product, email, cfg 
     reference_id: referenceId,
     description: product.title,
     amount: { currency: product.currency, total: product.amount },
-    items: [{ code: productId, name: product.title, unit_price: product.amount, quantity: 1 }],
+    // Required by Klap: without it the API answers 400007 "Payments methods unknown".
+    // "tarjetas" = credit, debit and prepaid cards.
+    methods: ['tarjetas'],
+    // Klap requires `price` per item (400003 when missing); `unit_price` kept for compatibility.
+    items: [{ code: productId, name: product.title, price: product.amount, unit_price: product.amount, quantity: 1 }],
     urls: { return_url: resultUrl, cancel_url: resultUrl },
     webhooks: {
       webhook_confirm: cfg.webhookBase + '/webhook/klap/confirm',
