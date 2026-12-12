@@ -10,7 +10,7 @@ export const PRODUCTS = Object.freeze({
   starter: Object.freeze({ title: 'DMF Academy — Starter', amount: 99990, currency: 'CLP', usd: 100 }),
   pro: Object.freeze({ title: 'DMF Academy — Pro', amount: 496990, currency: 'CLP', usd: 497, available: false }),
   elite: Object.freeze({ title: 'DMF Academy — Elite', amount: 996990, currency: 'CLP', usd: 997, available: false }),
-  addon: Object.freeze({ title: 'DMF Academy — Labels', amount: 79990, currency: 'CLP', usd: 80 })
+  addon: Object.freeze({ title: 'DMF Academy — Labels', amount: 79990, currency: 'CLP', usd: 80, available: false })
 });
 
 export function resolveProduct(productId, catalog = PRODUCTS) {
