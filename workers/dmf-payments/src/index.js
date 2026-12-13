@@ -227,6 +227,15 @@ function validatePaymentIntegrity(payment, merchantOrder, session, products) {
   return { valid: true, reason: null };
 }
 
+// Reports only the kind of Mercado Pago credential loaded, never any part of it.
+// Mercado Pago production tokens start with "APP_USR-"; test tokens with "TEST-".
+function credentialKind(token) {
+  if (typeof token !== 'string' || !token) return 'missing';
+  if (token.startsWith('APP_USR-')) return 'production';
+  if (token.startsWith('TEST-')) return 'test';
+  return 'unknown';
+}
+
 function selectCheckoutUrl(preference, environment) {
   const sandbox = environment === 'sandbox';
   return sandbox ? preference.sandbox_init_point : preference.init_point;
@@ -594,7 +603,12 @@ export default {
     }
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      return json(origin, 200, { ok: true, service: 'dmf-payments' });
+      return json(origin, 200, {
+        ok: true,
+        service: 'dmf-payments',
+        environment: env.DMF_MP_ENVIRONMENT === 'sandbox' ? 'sandbox' : 'production',
+        credential: credentialKind(env.MP_ACCESS_TOKEN)
+      });
     }
 
     if (url.pathname === '/create-preference' && request.method === 'POST') {
