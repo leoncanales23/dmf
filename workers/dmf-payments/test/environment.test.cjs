@@ -70,3 +70,11 @@ assert.ok(worker.includes('resultUrl'));
 assert.ok(worker.includes('environment-mismatch'));
 
 console.log('PASS: sandbox checkout routes through login and payment-result end to end');
+
+// /health reports the credential kind, never the token itself.
+assert.match(worker, /function credentialKind\(token\)/);
+assert.match(worker, /startsWith\('APP_USR-'\)\) return 'production'/);
+assert.match(worker, /startsWith\('TEST-'\)\) return 'test'/);
+assert.match(worker, /credential: credentialKind\(env\.MP_ACCESS_TOKEN\)/);
+const healthBlock = worker.slice(worker.indexOf("url.pathname === '/health'"), worker.indexOf("url.pathname === '/create-preference'"));
+assert.doesNotMatch(healthBlock, /MP_ACCESS_TOKEN[^)]/, 'health must not expose the token');
